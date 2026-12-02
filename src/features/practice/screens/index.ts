@@ -5,6 +5,7 @@ export * from './ListeningScreen';
 export * from './SpeakingScreen';
 export * from './ReadingScreen';
 export * from './WritingScreen';
+export * from './GrammarScreen';
 export * from './ExamScreen';
 export * from './ResultScreen';
 export * from './AnalyticsScreen';

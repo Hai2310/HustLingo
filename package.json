@@ -21,7 +21,8 @@
     "validate": "node scripts/validate-project.mjs",
     "test:lessons": "node --test scripts/test-lessons.mjs",
     "test:practice": "node --test scripts/test-practice.mjs",
-    "check": "npm run validate && npm run typecheck && npm run test:lessons && npm run test:practice"
+    "check": "npm run validate && npm run typecheck && npm run test:lessons && npm run test:practice && npm run test:pronunciation",
+    "test:pronunciation": "node --test scripts/test-pronunciation.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

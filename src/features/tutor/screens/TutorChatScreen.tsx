@@ -9,6 +9,7 @@ import { useTutorCatalog } from '../hooks/useTutorCatalog';
 import { TutorDataState } from '../components/TutorDataState';
 import type { TutorProfile, TutorScenario } from '../types';
 import { useTutorChat } from '../hooks/useTutorChat';
+import { useLessonSpeech } from '@/features/lessons/hooks/useLessonSpeech';
 import { colors } from '@/theme/colors';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -28,6 +29,8 @@ export default function TutorChatScreen() {
 function TutorChatWorkspace({ scenario, tutor }: { scenario: TutorScenario; tutor: TutorProfile }) {
   const chat = useTutorChat(scenario, tutor.id);
   const [draft, setDraft] = useState('');
+  const speech = useLessonSpeech();
+  const lastReply = [...chat.session.messages].reverse().find(message => message.role !== 'learner');
   const [confirmEnd, setConfirmEnd] = useState(false);
   const listRef = useRef<FlatList>(null);
   const { width } = useWindowDimensions();
@@ -87,7 +90,8 @@ function TutorChatWorkspace({ scenario, tutor }: { scenario: TutorScenario; tuto
             </View>
           )}
           <View style={[styles.chatPane, isDesktop && styles.desktopChatPane]}>
-            <View style={[styles.status, isMobile && styles.mobileStatus]}><View style={styles.statusDot} /><Text style={styles.statusText}>{chat.isDemo ? 'Demo · đăng nhập để luyện với AI thật' : chat.status === 'hydrating' ? 'Đang khôi phục phiên...' : 'AI practice'}</Text><Text style={styles.counter}>{chat.session.messages.filter(item => item.role === 'learner').length}/30</Text></View>
+            <View style={[styles.status, isMobile && styles.mobileStatus]}><View style={styles.statusDot} /><Text style={styles.statusText}>{chat.isDemo ? 'Demo · đăng nhập để luyện với AI thật' : chat.status === 'hydrating' ? 'Đang khôi phục phiên...' : 'AI practice'}</Text>{lastReply && <Pressable accessibilityRole="button" accessibilityLabel={speech.speaking ? 'Dừng phát câu trả lời' : 'Nghe câu trả lời gần nhất'} onPress={() => { void speech.speak(lastReply.id, lastReply.text); }} style={styles.listen}><Ionicons name={speech.speaking ? 'stop-circle-outline' : 'volume-high-outline'} size={18} color={colors.primary} /></Pressable>}<Text style={styles.counter}>{chat.session.messages.filter(item => item.role === 'learner').length}/30</Text></View>
+            {speech.audioError ? <Text style={styles.audioError}>Thiết bị này chưa phát được âm thanh.</Text> : null}
             <FlatList
               ref={listRef}
               style={styles.list}
@@ -157,6 +161,8 @@ const styles = StyleSheet.create({
   mobileStatus: { paddingHorizontal: 12 },
   statusDot: { width: 7, height: 7, borderRadius: 7, backgroundColor: colors.success },
   statusText: { flex: 1, fontSize: 10, fontWeight: '800', color: colors.textSecondary },
+  listen: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
+  audioError: { fontSize: 10.5, color: colors.error, paddingHorizontal: 20 },
   counter: { fontSize: 10, fontWeight: '800', color: colors.textMuted },
   list: { flex: 1 },
   messages: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 10 },

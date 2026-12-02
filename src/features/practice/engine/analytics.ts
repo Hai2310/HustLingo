@@ -55,7 +55,7 @@ export const KIND_LABELS: Record<QuestionKind, string> = {
 
 export const MODE_LABELS: Record<PracticeModeId, string> = {
   vocabulary: 'Vocabulary Quiz', review: 'Ôn tập', listening: 'Listening', speaking: 'Speaking',
-  reading: 'Reading', writing: 'Writing', toeic: 'TOEIC', ielts: 'IELTS',
+  reading: 'Reading', writing: 'Writing', grammar: 'Ngữ pháp', toeic: 'TOEIC', ielts: 'IELTS',
 };
 
 export interface KindStat { kind: QuestionKind; label: string; correct: number; total: number; percent: number }

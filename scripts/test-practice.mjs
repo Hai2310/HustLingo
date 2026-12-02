@@ -224,3 +224,24 @@ test('Writing helpers: word counter handles contractions, hyphens and Vietnamese
   assert.equal(analytics.countWords('Tôi học tiếng Anh'), 4);
   assert.deepEqual(analytics.usedPhrases('On the one hand, it is good. To sum up…', ['on the one hand', 'In my view', 'to sum up']), ['on the one hand', 'to sum up']);
 });
+
+const grammar = load('@/features/practice/engine/grammar'), cloudItems = load('@/features/practice/engine/cloud');
+
+test('grammar rows become a question whose answer is the solution', () => {
+  const question = grammar.grammarQuestion({ id: 'g1', gapped_text: 'I ___ here.', solution: 'am', distractors: ['is', 'are', 'am'], filled_text: 'I am here.' }, () => 0);
+  assert.equal(question.options.length, 3, 'duplicates of the solution are removed');
+  assert.equal(question.options[question.answers[0]], 'am');
+  assert.equal(question.kind, 'grammar');
+});
+
+test('cloud exercises are appended without repeating bundled ones and speaking text maps to its server id', () => {
+  const cloud = [
+    { id: 'speak-1', level: 'A1', title: 'x', skill: 'speaking', text: banks.SPEAKING_ITEMS[0].sample, translation: '' },
+    { id: 'speak-9', level: 'B1', title: 'New sentence', skill: 'speaking', text: 'A brand new sentence.', translation: '' },
+  ];
+  const merged = cloudItems.mergeSkillItems('speaking', banks.SPEAKING_ITEMS, cloud);
+  assert.equal(merged.length, banks.SPEAKING_ITEMS.length + 1);
+  assert.equal(merged.at(-1).id, 'speak-9');
+  assert.equal(cloudItems.assessmentId(banks.SPEAKING_ITEMS[0].sample, cloud), 'speak-1');
+  assert.equal(cloudItems.assessmentId('Not published', cloud), undefined);
+});

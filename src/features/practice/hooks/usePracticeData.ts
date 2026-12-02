@@ -56,7 +56,7 @@ export function usePracticeData() {
   const entry = useSyncExternalStore(subscribe, () => entries.get(key) ?? EMPTY, () => EMPTY);
   useEffect(() => { ensureLoaded(key); }, [key]);
 
-  const { markWord, recordAnswer, addMinutes } = learning;
+  const { markWord, recordAnswer, completePractice, addMinutes } = learning;
   return useMemo(() => ({
     data: entry.data,
     ready: entry.loaded,
@@ -67,21 +67,22 @@ export function usePracticeData() {
       markWord(wordId, grade !== 'again');
     },
     /** A graded quiz answer: SRS (if it is about a word) + shared accuracy counters. */
-    recordQuizAnswer(correct: boolean, wordId?: string) {
+    recordQuizAnswer(correct: boolean, questionId: string, wordId?: string) {
       if (wordId) {
         void update(key, data => applyReview(data, wordId, gradeFromAnswer(correct), new Date()));
         markWord(wordId, correct);
       }
-      recordAnswer(correct);
+      recordAnswer(correct, `quiz:${questionId}`);
     },
     /** Counters for non-vocabulary answers are recorded at submit time, all at once. */
     saveResult(result: PracticeResultRecord, { countAnswers = false }: { countAnswers?: boolean } = {}) {
-      if (countAnswers) result.answers.forEach(answer => recordAnswer(answer.correct));
+      if (countAnswers) result.answers.forEach(answer => recordAnswer(answer.correct, `${result.mode}:${answer.questionId}`));
+      if (result.mode === 'writing' || result.mode === 'speaking') result.answers.forEach(answer => completePractice(`${result.mode}:${answer.questionId}`));
       addMinutes(Math.max(1, Math.round(result.durationSeconds / 60)));
       return update(key, data => addResult(data, result));
     },
     saveDraft(id: string, text: string) { return update(key, data => setDraft(data, id, text)); },
-  }), [entry, key, markWord, recordAnswer, addMinutes]);
+  }), [entry, key, markWord, recordAnswer, completePractice, addMinutes]);
 }
 
 /** Exposed for tests/debugging only. */

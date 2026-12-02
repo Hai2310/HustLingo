@@ -112,4 +112,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log(`VALIDATION PASSED: ${count} English vocabulary records, Lessons routes available, Supabase backend preserved; Practice/Tutor remain placeholders.`);
+console.log(`VALIDATION PASSED: ${count} English vocabulary records, Lessons routes available, Supabase backend preserved; Practice and Tutor modules present.`);

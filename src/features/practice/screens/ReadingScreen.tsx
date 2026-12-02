@@ -5,6 +5,7 @@ import { colors } from '@/theme/colors';
 import { READING_ITEMS, type ReadingItem } from '../data/skillBanks';
 import { countWords } from '../engine/analytics';
 import { usePracticeData } from '../hooks/usePracticeData';
+import { useSkillItems } from '../hooks/useCloudItems';
 import { useQuestionSet } from '../hooks/useQuestionSet';
 import { useElapsed } from '../hooks/useTimer';
 import { ItemList } from '../components/ItemList';
@@ -12,12 +13,13 @@ import { Card, ChoiceQuestionView, PButton, PracticeShell, ui } from '../compone
 
 export function ReadingScreen() {
   const params = useLocalSearchParams<{ id?: string }>();
-  const [openId, setOpenId] = useState<string | null>(params.id && READING_ITEMS.some(item => item.id === params.id) ? params.id : null);
+  const [openId, setOpenId] = useState<string | null>(params.id ?? null);
+  const items = useSkillItems('reading', READING_ITEMS);
   const { data } = usePracticeData();
-  const item = READING_ITEMS.find(entry => entry.id === openId);
+  const item = items.find(entry => entry.id === openId);
   if (item) return <ReadingSession key={item.id} item={item} onExit={() => setOpenId(null)} />;
   return <PracticeShell kicker="READING" title="Luyện đọc" subtitle="Đọc đoạn văn, trả lời câu hỏi chi tiết, ý chính và suy luận. Bài cấp cao có câu chọn nhiều đáp án.">
-    <ItemList mode="reading" results={data.results} onOpen={setOpenId} items={READING_ITEMS.map(entry => ({ id: entry.id, level: entry.level, title: entry.title, subtitle: `${countWords(entry.passage)} từ · ${entry.questions.length} câu${entry.questions.some(q => q.answers.length > 1) ? ' · có câu chọn nhiều đáp án' : ''}` }))} />
+    <ItemList mode="reading" results={data.results} onOpen={setOpenId} items={items.map(entry => ({ id: entry.id, level: entry.level, title: entry.title, subtitle: `${countWords(entry.passage)} từ · ${entry.questions.length} câu${entry.questions.some(q => q.answers.length > 1) ? ' · có câu chọn nhiều đáp án' : ''}` }))} />
   </PracticeShell>;
 }
 

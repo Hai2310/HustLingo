@@ -39,3 +39,9 @@ Các route cũ `app/quiz.tsx`, `app/flashcards.tsx`, `app/exam.tsx` vẫn chuy�
 
 ## Không tự sửa
 Backend/Auth/Supabase/layout chung. Khi cần lưu kết quả lên server, gọi API do Backend/Core thống nhất.
+
+## Bổ sung từ nhánh huy2 (giữ giao diện đỏ)
+
+- **Ngữ pháp** (`/practice/grammar`): chủ điểm từ view `practice_grammar_topics`, mỗi bộ 10 câu từ `grammar_exercises`.
+- **Bài từ Supabase**: Nghe, Đọc, Viết, Nói ghép thêm bài đã xuất bản trong `practice_content`; mất mạng thì dùng bài đi kèm app.
+- **Chấm phát âm** (web, cần đăng nhập): áp dụng cho câu nói theo mẫu trùng với bài `speaking` đã xuất bản. Cần migration `202611270001_pronunciation_quota.sql`, secrets `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` và Edge Function `pronunciation-assessment`.
