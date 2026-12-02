@@ -67,16 +67,16 @@ export function usePracticeData() {
       markWord(wordId, grade !== 'again');
     },
     /** A graded quiz answer: SRS (if it is about a word) + shared accuracy counters. */
-    recordQuizAnswer(correct: boolean, wordId?: string) {
+    recordQuizAnswer(correct: boolean, questionId: string, wordId?: string) {
       if (wordId) {
         void update(key, data => applyReview(data, wordId, gradeFromAnswer(correct), new Date()));
         markWord(wordId, correct);
       }
-      recordAnswer(correct);
+      recordAnswer(correct, `quiz:${questionId}`);
     },
     /** Counters for non-vocabulary answers are recorded at submit time, all at once. */
     saveResult(result: PracticeResultRecord, { countAnswers = false }: { countAnswers?: boolean } = {}) {
-      if (countAnswers) result.answers.forEach(answer => recordAnswer(answer.correct));
+      if (countAnswers) result.answers.forEach(answer => recordAnswer(answer.correct, `${result.mode}:${answer.questionId}`));
       addMinutes(Math.max(1, Math.round(result.durationSeconds / 60)));
       return update(key, data => addResult(data, result));
     },

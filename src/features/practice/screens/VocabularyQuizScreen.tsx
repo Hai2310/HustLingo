@@ -61,7 +61,7 @@ export function VocabularyQuizScreen() {
       expected: question.type === 'choice' ? question.answers.map(i => question.options[i]).join(', ') : question.accepted[0],
       explanation: word ? `${word.term} — ${word.translation}` : question.explanation,
     });
-    practice.recordQuizAnswer(correct, question.wordId);
+    practice.recordQuizAnswer(correct, question.id, question.wordId);
     setRevealed(true);
   }
 
