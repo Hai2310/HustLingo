@@ -1,6 +1,6 @@
 export type PracticeStatus = 'new' | 'learning' | 'review' | 'mastered';
 export type PracticeLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
-export type PracticeModeId = 'vocabulary' | 'review' | 'listening' | 'speaking' | 'reading' | 'writing' | 'toeic' | 'ielts';
+export type PracticeModeId = 'vocabulary' | 'review' | 'listening' | 'speaking' | 'reading' | 'writing' | 'grammar' | 'toeic' | 'ielts';
 
 /** Kept for compatibility with earlier feature contracts. */
 export interface PracticeQuestion {

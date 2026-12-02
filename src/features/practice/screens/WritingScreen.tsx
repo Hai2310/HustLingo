@@ -7,18 +7,20 @@ import { WRITING_ITEMS, type WritingItem } from '../data/skillBanks';
 import { countWords, makeResultId, usedPhrases } from '../engine/analytics';
 import { formatClock } from '../engine/exam';
 import { usePracticeData } from '../hooks/usePracticeData';
+import { useSkillItems } from '../hooks/useCloudItems';
 import { useElapsed } from '../hooks/useTimer';
 import { ItemList } from '../components/ItemList';
 import { Card, Notice, PButton, PracticeShell, ui } from '../components/PracticeUI';
 
 export function WritingScreen() {
   const params = useLocalSearchParams<{ id?: string }>();
-  const [openId, setOpenId] = useState<string | null>(params.id && WRITING_ITEMS.some(item => item.id === params.id) ? params.id : null);
+  const [openId, setOpenId] = useState<string | null>(params.id ?? null);
+  const items = useSkillItems('writing', WRITING_ITEMS);
   const { data } = usePracticeData();
-  const item = WRITING_ITEMS.find(entry => entry.id === openId);
+  const item = items.find(entry => entry.id === openId);
   if (item) return <WritingSession key={item.id} item={item} onExit={() => setOpenId(null)} />;
   return <PracticeShell kicker="WRITING" title="Luyện viết" subtitle="Viết theo đề, đếm từ tự động, bản nháp được lưu trên thiết bị. Bài mẫu hiện ra sau khi nộp.">
-    <ItemList mode="writing" results={data.results} onOpen={setOpenId} items={WRITING_ITEMS.map(entry => ({ id: entry.id, level: entry.level, title: entry.title, subtitle: `${entry.minWords}${entry.maxWords ? `–${entry.maxWords}` : '+'} từ · ${entry.minutes} phút${data.drafts[entry.id] ? ' · có bản nháp' : ''}` }))} />
+    <ItemList mode="writing" results={data.results} onOpen={setOpenId} items={items.map(entry => ({ id: entry.id, level: entry.level, title: entry.title, subtitle: `${entry.minWords}${entry.maxWords ? `–${entry.maxWords}` : '+'} từ · ${entry.minutes} phút${data.drafts[entry.id] ? ' · có bản nháp' : ''}` }))} />
   </PracticeShell>;
 }
 
@@ -52,7 +54,7 @@ function WritingSession({ item, onExit }: { item: WritingItem; onExit(): void })
       answers: [{ questionId: item.id, kind: 'writing', section: item.id, correct: words >= item.minWords, prompt: item.prompt }],
       selfAssessment: [
         { id: 'length', label: `Độ dài (${words}/${item.minWords} từ)`, score: Math.min(words, item.minWords), max: item.minWords },
-        { id: 'phrases', label: 'Cụm từ gợi ý đã dùng', score: used.length, max: item.usefulPhrases.length },
+        ...(item.usefulPhrases.length ? [{ id: 'phrases', label: 'Cụm từ gợi ý đã dùng', score: used.length, max: item.usefulPhrases.length }] : []),
         { id: 'checklist', label: 'Checklist tự kiểm tra', score: item.checklist.filter((_, index) => checks[index]).length, max: item.checklist.length },
       ],
       response: text,
@@ -88,8 +90,10 @@ function WritingSession({ item, onExit }: { item: WritingItem; onExit(): void })
           <Ionicons name={checks[index] ? 'checkbox' : 'square-outline'} size={22} color={checks[index] ? colors.success : colors.textMuted} /><Text style={styles.checkText}>{line}</Text>
         </Pressable>)}
       </Card>
-      <Text style={ui.sectionTitle}>Bài mẫu tham khảo</Text>
-      <Card tone="soft"><Text style={styles.sampleText}>{item.sampleAnswer}</Text><Text style={[ui.muted, { marginTop: 10 }]}>{countWords(item.sampleAnswer)} từ · đây là một cách viết, không phải đáp án duy nhất.</Text></Card>
+      {item.sampleAnswer ? <>
+        <Text style={ui.sectionTitle}>Bài mẫu tham khảo</Text>
+        <Card tone="soft"><Text style={styles.sampleText}>{item.sampleAnswer}</Text><Text style={[ui.muted, { marginTop: 10 }]}>{countWords(item.sampleAnswer)} từ · đây là một cách viết, không phải đáp án duy nhất.</Text></Card>
+      </> : null}
       <View style={[ui.actions, { marginTop: 14 }]}>
         <PButton label="Lưu kết quả" icon="checkmark-done" onPress={() => { void save(); }} />
         <PButton label="Sửa tiếp" variant="secondary" icon="create-outline" onPress={() => setSubmitted(false)} />

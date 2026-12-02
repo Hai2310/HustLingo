@@ -6,6 +6,9 @@ import { colors } from '@/theme/colors';
 import { SPEAKING_ITEMS, SPEAKING_RUBRIC, type SpeakingItem } from '../data/skillBanks';
 import { makeResultId } from '../engine/analytics';
 import { usePracticeData } from '../hooks/usePracticeData';
+import { useCloudExercises, useSkillItems } from '../hooks/useCloudItems';
+import { assessmentId } from '../engine/cloud';
+import { PronunciationPanel } from '../components/PronunciationPanel';
 import { useSpeech } from '../hooks/useSpeech';
 import { useElapsed } from '../hooks/useTimer';
 import { ItemList } from '../components/ItemList';
@@ -16,12 +19,13 @@ const TYPE_LABEL: Record<SpeakingItem['type'], string> = { repeat: 'Nói theo m�
 
 export function SpeakingScreen() {
   const params = useLocalSearchParams<{ id?: string }>();
-  const [openId, setOpenId] = useState<string | null>(params.id && SPEAKING_ITEMS.some(item => item.id === params.id) ? params.id : null);
+  const [openId, setOpenId] = useState<string | null>(params.id ?? null);
+  const items = useSkillItems('speaking', SPEAKING_ITEMS);
   const { data } = usePracticeData();
-  const item = SPEAKING_ITEMS.find(entry => entry.id === openId);
+  const item = items.find(entry => entry.id === openId);
   if (item) return <SpeakingSession key={item.id} item={item} onExit={() => setOpenId(null)} />;
-  return <PracticeShell kicker="SPEAKING" title="Luyện nói" subtitle="Ghi âm → nghe lại → so với bản mẫu → tự đánh giá. Giai đoạn này chưa có chấm điểm bằng AI.">
-    <ItemList mode="speaking" results={data.results} onOpen={setOpenId} items={SPEAKING_ITEMS.map(entry => ({ id: entry.id, level: entry.level, title: entry.title, subtitle: TYPE_LABEL[entry.type] }))} />
+  return <PracticeShell kicker="SPEAKING" title="Luyện nói" subtitle="Ghi âm → nghe lại → so với bản mẫu → tự đánh giá. Câu nói theo mẫu trong thư viện trực tuyến có thêm chấm phát âm trên web.">
+    <ItemList mode="speaking" results={data.results} onOpen={setOpenId} items={items.map(entry => ({ id: entry.id, level: entry.level, title: entry.title, subtitle: TYPE_LABEL[entry.type] }))} />
   </PracticeShell>;
 }
 
@@ -30,6 +34,9 @@ function SpeakingSession({ item, onExit }: { item: SpeakingItem; onExit(): void 
   const speech = useSpeech();
   const timer = useElapsed();
   const [takes, setTakes] = useState(0);
+  const [take, setTake] = useState<string | null>(null);
+  const cloud = useCloudExercises();
+  const scoringId = item.type === 'repeat' ? assessmentId(item.sample, cloud) : undefined;
   const [showSample, setShowSample] = useState(item.type === 'repeat');
   const [ratings, setRatings] = useState<Record<string, number>>({});
   const [saving, setSaving] = useState(false);
@@ -57,7 +64,12 @@ function SpeakingSession({ item, onExit }: { item: SpeakingItem; onExit(): void 
     </Card>
 
     <Text style={ui.sectionTitle}>1 · Ghi âm</Text>
-    <Card><Recorder maxSeconds={item.type === 'repeat' ? 30 : 150} onRecorded={() => setTakes(value => value + 1)} /></Card>
+    <Card><Recorder maxSeconds={scoringId ? 20 : item.type === 'repeat' ? 30 : 150} onRecorded={uri => { setTake(uri); setTakes(value => value + 1); }} /></Card>
+
+    {scoringId ? <>
+      <Text style={ui.sectionTitle}>Chấm phát âm</Text>
+      <Card><PronunciationPanel exerciseId={scoringId} uri={take} /></Card>
+    </> : null}
 
     <Text style={ui.sectionTitle}>2 · So sánh với bản mẫu</Text>
     <Card style={{ gap: 12 }}>

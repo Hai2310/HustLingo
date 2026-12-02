@@ -137,3 +137,18 @@ export async function loadGrammarExercise(id: string, signal: AbortSignal): Prom
   if (error) throw new Error('Chưa tải được bài tập Ngữ pháp.');
   return data;
 }
+
+export const grammarSetSize = 10;
+
+/** One page of full exercises, answered together as a set. */
+export async function loadGrammarSet(topic: string, page: number, signal: AbortSignal) {
+  if (!supabaseConfigured) throw new Error('Kho Ngữ pháp cần kết nối với Supabase.');
+  const offset = (page - 1) * grammarSetSize;
+  const { data, error, count, status } = await supabase.from('grammar_exercises')
+    .select('id,grammar_topic,gapped_text,solution,distractors,filled_text,source_url,source_license', { count: 'exact' })
+    .eq('is_published', true).eq('grammar_topic', topic)
+    .order('sort_order').order('id').range(offset, offset + grammarSetSize - 1).abortSignal(signal);
+  if (status === 416) return { rows: [] as GrammarExercise[], total: count ?? 0 };
+  if (error) throw new Error('Chưa tải được bộ câu hỏi.');
+  return { rows: data as GrammarExercise[], total: count ?? data.length };
+}

@@ -4,6 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { colors } from '@/theme/colors';
 import { LISTENING_ITEMS, type ListeningItem } from '../data/skillBanks';
 import { usePracticeData } from '../hooks/usePracticeData';
+import { useSkillItems } from '../hooks/useCloudItems';
 import { useQuestionSet } from '../hooks/useQuestionSet';
 import { useSpeech } from '../hooks/useSpeech';
 import { useElapsed } from '../hooks/useTimer';
@@ -12,12 +13,13 @@ import { AudioBar, Card, ChoiceQuestionView, Notice, PButton, PracticeShell, ui 
 
 export function ListeningScreen() {
   const params = useLocalSearchParams<{ id?: string }>();
-  const [openId, setOpenId] = useState<string | null>(params.id && LISTENING_ITEMS.some(item => item.id === params.id) ? params.id : null);
+  const [openId, setOpenId] = useState<string | null>(params.id ?? null);
+  const items = useSkillItems('listening', LISTENING_ITEMS);
   const { data } = usePracticeData();
-  const item = LISTENING_ITEMS.find(entry => entry.id === openId);
+  const item = items.find(entry => entry.id === openId);
   if (item) return <ListeningSession key={item.id} item={item} onExit={() => setOpenId(null)} />;
   return <PracticeShell kicker="LISTENING" title="Luyện nghe" subtitle="Nghe đoạn hội thoại/bài nói, chỉnh tốc độ, nghe lại bao nhiêu lần tùy ý. Transcript hiện ra sau khi nộp bài.">
-    <ItemList mode="listening" results={data.results} onOpen={setOpenId} items={LISTENING_ITEMS.map(entry => ({ id: entry.id, level: entry.level, title: entry.title, subtitle: `${entry.questions.length} câu · ${entry.context}` }))} />
+    <ItemList mode="listening" results={data.results} onOpen={setOpenId} items={items.map(entry => ({ id: entry.id, level: entry.level, title: entry.title, subtitle: `${entry.questions.length} câu · ${entry.context}` }))} />
   </PracticeShell>;
 }
 
